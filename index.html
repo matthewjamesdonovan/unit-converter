@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit Converter</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 480px;
+    }
+    label.field-label {
+      font-size: 13px;
+      color: #666;
+      display: block;
+      margin-bottom: 6px;
+    }
+    input[type="number"] {
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 18px;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+      margin-bottom: 1.25rem;
+    }
+    input[type="number"]:focus {
+      border-color: #378ADD;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .btn-row button {
+      flex: 1;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-active {
+      border: 2px solid #378ADD;
+      background: #E6F1FB;
+      color: #185FA5;
+    }
+    .btn-inactive {
+      border: 1px solid #ccc;
+      background: transparent;
+      color: #333;
+    }
+    .result-box {
+      background: #f5f5f5;
+      border-radius: 8px;
+      padding: 1.25rem;
+      text-align: center;
+      min-height: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #result-label {
+      font-size: 13px;
+      color: #666;
+    }
+    #result-val {
+      font-size: 28px;
+      font-weight: 500;
+      color: #111;
+      display: none;
+    }
+    #formula-line {
+      margin-top: 1rem;
+      font-size: 12px;
+      color: #aaa;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <label class="field-label">Enter a value</label>
+  <input type="number" id="inputVal" placeholder="e.g. 42" min="0" step="any" oninput="convert()" />
+
+  <label class="field-label">Conversion direction</label>
+  <div class="btn-row">
+    <button id="btn-km" class="btn-active" onclick="setDir('km')">km → mi</button>
+    <button id="btn-mi" class="btn-inactive" onclick="setDir('mi')">mi → km</button>
+  </div>
+
+  <div class="result-box">
+    <span id="result-label">Enter a number above</span>
+    <span id="result-val"></span>
+  </div>
+
+  <div id="formula-line"></div>
+
+</div>
+
+<script>
+  let dir = 'km';
+  const KM_TO_MI = 0.621371;
+  const MI_TO_KM = 1.60934;
+
+  function setDir(d) {
+    dir = d;
+    document.getElementById('btn-km').className = d === 'km' ? 'btn-active' : 'btn-inactive';
+    document.getElementById('btn-mi').className = d === 'mi' ? 'btn-active' : 'btn-inactive';
+    convert();
+  }
+
+  function convert() {
+    const raw = document.getElementById('inputVal').value;
+    const label = document.getElementById('result-label');
+    const val = document.getElementById('result-val');
+    const formula = document.getElementById('formula-line');
+
+    if (raw === '' || isNaN(parseFloat(raw))) {
+      label.style.display = '';
+      label.textContent = 'Enter a number above';
+      val.style.display = 'none';
+      formula.textContent = '';
+      return;
+    }
+
+    const num = parseFloat(raw);
+    let result, fromUnit, toUnit, factor;
+
+    if (dir === 'km') {
+      result = num * KM_TO_MI;
+      fromUnit = 'km'; toUnit = 'mi'; factor = KM_TO_MI;
+    } else {
+      result = num * MI_TO_KM;
+      fromUnit = 'mi'; toUnit = 'km'; factor = MI_TO_KM;
+    }
+
+    const rounded = parseFloat(result.toFixed(4));
+    label.style.display = '';
+    label.textContent = `${num.toLocaleString()} ${fromUnit} =`;
+    val.style.display = '';
+    val.textContent = `${rounded.toLocaleString()} ${toUnit}`;
+    formula.textContent = `1 ${fromUnit} = ${factor} ${toUnit}`;
+  }
+</script>
+
+</body>
+</html>
